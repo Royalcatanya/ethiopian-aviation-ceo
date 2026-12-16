@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ethiopian aviation ceo: wings of africa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand">wings of africa <span id="badge-role" class="badge">deputy</span></div>
+    <div class="stats">
+      <div class="stat">cash: <span id="stat-cash">$0</span></div>
+      <div class="stat">fuel: <span id="stat-fuel">0</span> lbs ($<span id="fuel-price">520</span>/1k)</div>
+      <div class="stat">trust: <span id="stat-trust">25</span>%</div>
+      <div class="stat">bishoftu fund: <span id="stat-bishoftu">$0</span></div>
+    </div>
+  </header>
+
+  <div id="news-ticker" class="ticker">welcome! start your career as deputy director at a small airline and prove your worth.</div>
+
+  <section id="screen-start" class="container">
+    <h1>select your starting airline (deputy phase)</h1>
+    <p class="subtitle">the ceo is ill or overwhelmed. step in, manage routes, and build your trust level to 75%+ to get scouted by ethiopian airlines.</p>
+    <div class="grid-3">
+      <div class="card">
+        <span class="tag easy">easy</span>
+        <h2>somali airlines</h2>
+        <p>hub: mogadishu (mgq)</p>
+        <p>fleet: 1x a320, 1x b737-400, 1x dash 8-q400</p>
+        <p>starting cash: $4,500,000</p>
+        <button onclick="startGame('somali')">join as deputy</button>
+      </div>
+      <div class="card">
+        <span class="tag medium">medium</span>
+        <h2>air botswana</h2>
+        <p>hub: gaborone (gbe)</p>
+        <p>fleet: 2x atr 72-600, 1x embraer e170</p>
+        <p>starting cash: $3,800,000</p>
+        <button onclick="startGame('botswana')">join as deputy</button>
+      </div>
+      <div class="card">
+        <span class="tag hard">hardcore</span>
+        <h2>south african airways (saa)</h2>
+        <p>hub: johannesburg (jnb)</p>
+        <p>fleet: 2x a320, 1x a330-300 (heavy debt)</p>
+        <p>starting cash: $1,800,000 (high burn)</p>
+        <button onclick="startGame('saa')">join as deputy</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="screen-game" class="container hidden">
+    <div id="airline-tabs" class="tabs"></div>
+
+    <nav class="nav-bar">
+      <button class="nav-btn active" onclick="switchTab('ops', this)">fleet and auto-routes</button>
+      <button class="nav-btn" onclick="switchTab('routes', this)">130+ destinations</button>
+      <button class="nav-btn" onclick="switchTab('orders', this)">order aircraft (fco)</button>
+      <button class="nav-btn" onclick="switchTab('mro', this)">mro hangar</button>
+      <button class="nav-btn" onclick="switchTab('negotiate', this)">equity and ai board</button>
+    </nav>
+
+    <div class="action-strip">
+      <button class="btn-depart" onclick="departAll()">depart all ready flights</button>
+      <button class="btn-fuel" onclick="buyFuel()">buy 50,000 lbs fuel</button>
+      <span id="career-status" class="career-note">phase: deputy</span>
+    </div>
+
+    <div id="tab-ops" class="tab-content">
+      <h2>active fleet and persistent routes</h2>
+      <p class="hint">once assigned to a route, aircraft fly it automatically every time you click depart all.</p>
+      <div id="fleet-list" class="list-container"></div>
+    </div>
+
+    <div id="tab-routes" class="tab-content hidden">
+      <h2>open persistent route (by region)</h2>
+      <div class="region-filters">
+        <button onclick="renderDestinations('domestic')">domestic (ethiopia)</button>
+        <button onclick="renderDestinations('africa')">africa</button>
+        <button onclick="renderDestinations('me_asia')">middle east and asia</button>
+        <button onclick="renderDestinations('europe')">europe</button>
+        <button onclick="renderDestinations('americas')">americas</button>
+      </div>
+      <div class="assign-box">
+        <label>select aircraft to assign: </label>
+        <select id="assign-aircraft-select"></select>
+      </div>
+      <div id="destinations-list" class="list-container"></div>
+    </div>
+
+    <div id="tab-orders" class="tab-content hidden">
+      <h2>aircraft procurement (boeing, airbus, dhc, embraer)</h2>
+      <div id="catalog-list" class="grid-3"></div>
+      <h3>my aircraft orders (delivery countdown)</h3>
+      <div id="orders-list" class="list-container"></div>
+    </div>
+
+    <div id="tab-mro" class="tab-content hidden">
+      <h2>ethiopian mro and maintenance center</h2>
+      <p class="hint">repair fleet wear before 80% or complete 3rd-party contracts to fund bishoftu mega-airport.</p>
+      <div id="mro-contracts" class="grid-2"></div>
+      <h3>fleet maintenance status</h3>
+      <div id="mro-fleet-list" class="list-container"></div>
+    </div>
+
+    <div id="tab-negotiate" class="tab-content hidden">
+      <h2>corporate board, bishoftu budget and 10 equity airlines</h2>
+      <div id="ai-box" class="ai-panel">
+        <h3 id="ai-speaker">board and executive ai</h3>
+        <p id="ai-dialogue">keep generating profit to unlock ethiopian airlines career path.</p>
+        <div id="ai-actions" class="ai-buttons"></div>
+      </div>
+      <h3>african equity and joint venture portfolio (unlocks at ethiopian hq)</h3>
+      <div id="equity-list" class="grid-2"></div>
+    </div>
+  </main>
+
+  <div id="modal-event" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="modal-title">alert</h2>
+      <p id="modal-body"></p>
+      <div id="modal-buttons" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
