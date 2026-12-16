@@ -1,4 +1,110 @@
-function startGame(choice) {
+const aircraft_catalog = [
+  { model: "dhc dash 8-q400", type: "pax", cap: 78, range: 2040, speed: 667, cost: 3200000, wait_sec: 15, icon: "[q400]" },
+  { model: "embraer e195-e2", type: "pax", cap: 132, range: 4815, speed: 870, cost: 6500000, wait_sec: 25, icon: "[e195]" },
+  { model: "boeing 737 max 8", type: "pax", cap: 162, range: 6570, speed: 839, cost: 11000000, wait_sec: 35, icon: "[b38m]" },
+  { model: "boeing 787-9 dreamliner", type: "pax", cap: 315, range: 14140, speed: 903, cost: 26000000, wait_sec: 50, icon: "[b789]" },
+  { model: "airbus a350-1000", type: "pax", cap: 395, range: 16100, speed: 910, cost: 34000000, wait_sec: 60, icon: "[a35k]" },
+  { model: "boeing 777-200lrf", type: "cargo", cap: 103, range: 9200, speed: 896, cost: 29000000, wait_sec: 45, icon: "[b77f]" }
+];
+
+const destinations = {
+  domestic: [
+    { code: "mqx", name: "mekelle", km: 510, demand: 180, type: "pax" },
+    { code: "axu", name: "axum", km: 620, demand: 130, type: "pax" },
+    { code: "shc", name: "shire", km: 650, demand: 120, type: "pax" },
+    { code: "bjr", name: "bahir dar", km: 320, demand: 210, type: "pax" },
+    { code: "gdq", name: "gondar", km: 420, demand: 170, type: "pax" },
+    { code: "lli", name: "lalibela", km: 340, demand: 140, type: "pax" },
+    { code: "dir", name: "dire dawa", km: 350, demand: 220, type: "pax" },
+    { code: "jij", name: "jijiga", km: 450, demand: 160, type: "pax" },
+    { code: "awa", name: "hawassa", km: 220, demand: 150, type: "pax" },
+    { code: "jim", name: "jimma", km: 260, demand: 140, type: "pax" }
+  ],
+  africa: [
+    { code: "nbo", name: "nairobi", km: 1160, demand: 420, type: "pax" },
+    { code: "ebb", name: "entebbe", km: 1210, demand: 310, type: "pax" },
+    { code: "kgl", name: "kigali", km: 1540, demand: 290, type: "pax" },
+    { code: "dar", name: "dar es salaam", km: 1760, demand: 330, type: "pax" },
+    { code: "jib", name: "djibouti", km: 560, demand: 360, type: "pax" },
+    { code: "mgq", name: "mogadishu", km: 1060, demand: 270, type: "pax" },
+    { code: "hga", name: "hargeisa", km: 640, demand: 260, type: "pax" },
+    { code: "lfw", name: "lome", km: 4150, demand: 380, type: "pax" },
+    { code: "los", name: "lagos", km: 3920, demand: 490, type: "pax" },
+    { code: "acc", name: "accra", km: 4320, demand: 410, type: "pax" },
+    { code: "fih", name: "kinshasa", km: 3020, demand: 430, type: "pax" },
+    { code: "jnb", name: "johannesburg", km: 4070, demand: 520, type: "pax" },
+    { code: "cpt", name: "cape town", km: 5230, demand: 410, type: "pax" },
+    { code: "lun", name: "lusaka", km: 2860, demand: 320, type: "pax" },
+    { code: "llw", name: "lilongwe", km: 2560, demand: 280, type: "pax" },
+    { code: "mpm", name: "maputo", km: 3890, demand: 270, type: "pax" },
+    { code: "gbe", name: "gaborone", km: 3980, demand: 250, type: "pax" },
+    { code: "cai", name: "cairo", km: 2470, demand: 480, type: "pax" }
+  ],
+  me_asia: [
+    { code: "dxb", name: "dubai", km: 2520, demand: 680, type: "pax" },
+    { code: "ruh", name: "riyadh", km: 1930, demand: 590, type: "pax" },
+    { code: "jed", name: "jeddah", km: 1410, demand: 640, type: "pax" },
+    { code: "doh", name: "doha", km: 2360, demand: 510, type: "pax" },
+    { code: "bom", name: "mumbai", km: 3830, demand: 580, type: "pax" },
+    { code: "del", name: "new delhi", km: 4560, demand: 560, type: "pax" },
+    { code: "pek", name: "beijing", km: 8340, demand: 620, type: "pax" },
+    { code: "can", name: "guangzhou", km: 8040, demand: 690, type: "pax" },
+    { code: "hkg", name: "hong kong", km: 8140, demand: 540, type: "pax" },
+    { code: "icn", name: "seoul", km: 9210, demand: 490, type: "pax" },
+    { code: "nrt", name: "tokyo", km: 10430, demand: 470, type: "pax" },
+    { code: "sin", name: "singapore", km: 7260, demand: 480, type: "pax" }
+  ],
+  europe: [
+    { code: "lhr", name: "london heathrow", km: 5910, demand: 650, type: "pax" },
+    { code: "cdg", name: "paris", km: 5580, demand: 580, type: "pax" },
+    { code: "fra", name: "frankfurt", km: 5360, demand: 610, type: "pax" },
+    { code: "bru", name: "brussels", km: 5640, demand: 490, type: "pax" },
+    { code: "ams", name: "amsterdam", km: 5720, demand: 510, type: "pax" },
+    { code: "fco", name: "rome", km: 4480, demand: 530, type: "pax" },
+    { code: "mad", name: "madrid", km: 5620, demand: 440, type: "pax" },
+    { code: "ist", name: "istanbul", km: 3710, demand: 620, type: "pax" },
+    { code: "arn", name: "stockholm", km: 6140, demand: 460, type: "pax" }
+  ],
+  americas: [
+    { code: "iad", name: "washington d.c.", km: 11540, demand: 720, type: "pax" },
+    { code: "jfk", name: "new york", km: 11210, demand: 640, type: "pax" },
+    { code: "ord", name: "chicago", km: 12150, demand: 530, type: "pax" },
+    { code: "atl", name: "atlanta", km: 12360, demand: 510, type: "pax" },
+    { code: "yyz", name: "toronto", km: 11480, demand: 560, type: "pax" },
+    { code: "gru", name: "sao paulo", km: 9930, demand: 490, type: "pax" }
+  ]
+};
+
+const equity_partners = [
+  { id: "congo", name: "air congo", share: "49%", cost: 8000000, hub: "fih", ceo: false },
+  { id: "asky", name: "asky airlines", share: "40%", cost: 12000000, hub: "lfw", ceo: false },
+  { id: "moz", name: "lam mozambique", share: "mgmt contract", cost: 4000000, hub: "mpm", ceo: false },
+  { id: "zambia", name: "zambia airways", share: "45%", cost: 6500000, hub: "lun", ceo: false },
+  { id: "malawi", name: "malawi airlines", share: "49%", cost: 5500000, hub: "llw", ceo: false },
+  { id: "namibia", name: "air namibia", share: "49%", cost: 7000000, hub: "wdh", ceo: false },
+  { id: "eqguinea", name: "ceiba intercontinental", share: "49%", cost: 6000000, hub: "ssg", ceo: false },
+  { id: "chad", name: "tchadia airlines", share: "49%", cost: 5000000, hub: "ndj", ceo: false },
+  { id: "nigeria", name: "nigeria air", share: "49%", cost: 15000000, hub: "abv", ceo: false },
+  { id: "ghana", name: "ghana airlines", share: "49%", cost: 11000000, hub: "acc", ceo: false }
+];
+
+let state = {
+  phase: "deputy",
+  active_airline_id: "main",
+  cash: 0,
+  fuel: 80000,
+  fuel_price: 520,
+  trust: 25,
+  bishoftu_fund: 0,
+  flights_completed: 0,
+  mro_jobs_done: 0,
+  startup_offered: false,
+  airlines: {},
+  orders: [],
+  loops_started: false
+};
+
+window.startGame = function(choice) {
   document.getElementById("screen-start").classList.add("hidden");
   document.getElementById("screen-game").classList.remove("hidden");
 
@@ -57,7 +163,7 @@ function startGame(choice) {
     setInterval(gameTick, 1000);
     setInterval(fluctuateFuel, 15000);
   }
-}
+};
 
 function gameTick() {
   let active = state.airlines[state.active_airline_id];
@@ -83,9 +189,7 @@ function gameTick() {
   });
 
   state.orders.forEach(function(ord) {
-    if (ord.remaining_sec > 0) {
-      ord.remaining_sec -= 1;
-    }
+    if (ord.remaining_sec > 0) ord.remaining_sec -= 1;
   });
 
   if (state.cash < -500000) {
@@ -98,172 +202,4 @@ function gameTick() {
   if (!document.getElementById("tab-orders").classList.contains("hidden")) renderOrders();
 }
 
-function departAll() {
-  let airline = state.airlines[state.active_airline_id];
-  if (!airline) return;
-  let launched = 0;
-
-  airline.fleet.forEach(function(plane) {
-    if (plane.route && plane.flying_sec === 0) {
-      if (plane.wear >= 90) {
-        setTicker("warning: " + plane.id + " grounded at 90%+ wear! repair in mro.");
-        return;
-      }
-      let fuel_needed = Math.round(plane.route.km * 6.5);
-      if (state.fuel >= fuel_needed) {
-        state.fuel -= fuel_needed;
-        plane.flying_sec = Math.max(8, Math.round(plane.route.km / 250));
-        launched++;
-      } else {
-        setTicker("fuel low: buy fuel before launching " + plane.id + "!");
-      }
-    }
-  });
-
-  if (launched > 0) {
-    state.cash -= airline.debt_per_tick;
-    setTicker("departed " + launched + " flight(s) for " + airline.name + "!");
-    renderFleet();
-    updateHeader();
-  } else {
-    setTicker("no ready flights with assigned routes to depart.");
-  }
-}
-
-function buyFuel() {
-  let cost = state.fuel_price * 50;
-  if (state.cash >= cost) {
-    state.cash -= cost;
-    state.fuel += 50000;
-    setTicker("bought 50,000 lbs fuel for $" + cost.toLocaleString());
-    updateHeader();
-  } else {
-    setTicker("insufficient cash to buy fuel!");
-  }
-}
-
-function fluctuateFuel() {
-  state.fuel_price = Math.floor(380 + Math.random() * 340);
-  let el = document.getElementById("fuel-price");
-  if (el) el.innerText = state.fuel_price;
-}
-
-function assignRoute(region, index) {
-  let select = document.getElementById("assign-aircraft-select");
-  let plane_id = select.value;
-  if (!plane_id) return;
-
-  let dest = destinations[region][index];
-  let airline = state.airlines[state.active_airline_id];
-  let plane = airline.fleet.find(function(p) { return p.id === plane_id; });
-  if (!plane) return;
-
-  if (plane.range < dest.km) {
-    setTicker("range error: " + plane.model + " (" + plane.range + "km) cannot reach " + dest.name + " (" + dest.km + "km)!");
-    return;
-  }
-
-  plane.route = dest;
-  setTicker("assigned " + plane.id + " to persistent route " + airline.hub + " -> " + dest.code);
-  switchTab("ops");
-}
-
-function sellAircraft(plane_id) {
-  let airline = state.airlines[state.active_airline_id];
-  let idx = airline.fleet.findIndex(function(p) { return p.id === plane_id; });
-  if (idx === -1) return;
-  let plane = airline.fleet[idx];
-  if (plane.flying_sec > 0) {
-    setTicker("cannot sell " + plane.id + " while in flight!");
-    return;
-  }
-  let resale = Math.max(800000, Math.round((100 - plane.wear) * 35000));
-  state.cash += resale;
-  airline.fleet.splice(idx, 1);
-  setTicker("sold " + plane.model + " (" + plane.id + ") for $" + resale.toLocaleString());
-  renderAll();
-}
-
-function checkProgression() {
-  if (state.phase === "deputy") {
-    let target_cash = state.airlines["main"].name.includes("south african") ? 3500000 : 6500000;
-    if (state.cash >= target_cash && state.flights_completed >= 5) {
-      state.trust = 80;
-      state.phase = "et_tigray";
-      state.cash += 15000000;
-      state.airlines["main"] = {
-        name: "ethiopian airlines (tigray station)",
-        hub: "mqx",
-        debt_per_tick: 10000,
-        fleet: [
-          { id: "et-aqp", model: "dash 8-q400", type: "pax", cap: 78, range: 2040, wear: 10, route: null, flying_sec: 0, icon: "[q400]" },
-          { id: "et-aqq", model: "dash 8-q400", type: "pax", cap: 78, range: 2040, wear: 12, route: null, flying_sec: 0, icon: "[q400]" }
-        ]
-      };
-      showModal(
-        "scouted by ethiopian airlines!",
-        "your turnaround raised your trust level to 80%! ethiopian airlines posted you to tigray regional station (mekelle) first to test your discipline."
-      );
-      renderAll();
-    }
-  } else if (state.phase === "et_tigray" && state.flights_completed >= 10) {
-    state.phase = "et_mro";
-    state.airlines["main"].name = "ethiopian airlines (mro division)";
-    state.airlines["main"].hub = "add";
-    showModal(
-      "transferred to ethiopian mro!",
-      "good discipline in tigray! next: learn cost control at ethiopian mro in addis ababa. complete 2 mro contracts to fund bishoftu mega-airport."
-    );
-    renderAll();
-  } else if (state.phase === "et_mro" && state.mro_jobs_done >= 2 && !state.startup_offered) {
-    state.startup_offered = true;
-    showModalWithChoices(
-      "secret offer: build your own empire!",
-      "investors want to poach you: 'leave ethiopian airlines! come be our founding ceo with full freedom — buy whatever jets you want and build your empire!'",
-      [
-        { label: "accept & build my empire (startup ceo)", action: acceptStartupOffer },
-        { label: "stay patient at ethiopian airlines", action: closeModal }
-      ]
-    );
-  } else if (state.phase === "et_mro" && state.mro_jobs_done >= 3 && state.flights_completed >= 15) {
-    state.phase = "et_hq";
-    state.airlines["main"].name = "ethiopian airlines group (bole hq)";
-    state.airlines["main"].fleet.push(
-      { id: "et-avn", model: "boeing 787-9 dreamliner", type: "pax", cap: 315, range: 14140, wear: 8, route: null, flying_sec: 0, icon: "[b789]" },
-      { id: "et-awm", model: "airbus a350-900", type: "pax", cap: 348, range: 15000, wear: 5, route: null, flying_sec: 0, icon: "[a359]" }
-    );
-    showModal(
-      "promoted to bole hq corporate strategy!",
-      "you proved your patience through tigray, mro, and fco! all 10 african equity airlines are now unlocked for ai board negotiation."
-    );
-    renderAll();
-  }
-}
-
-function acceptStartupOffer() {
-  closeModal();
-  state.phase = "startup";
-  state.cash = 18000000;
-  state.airlines = {
-    main: {
-      name: "pan-africa express (my empire)",
-      hub: "add",
-      debt_per_tick: 95000,
-      fleet: [
-        { id: "pa-001", model: "boeing 737 max 8 (lease)", type: "pax", cap: 162, range: 6570, wear: 20, route: null, flying_sec: 0, icon: "[b38m]" }
-      ]
-    }
-  };
-  setTicker("you are now ceo of your own startup airline! find the key to profit without et safety net!");
-  renderAll();
-}
-
-function triggerBankruptcy() {
-  if (state.active_airline_id !== "main") {
-    let eq = equity_partners.find(function(e) { return e.id === state.active_airline_id; });
-    if (eq) {
-      eq.ceo = false;
-      state.airlines[eq.id].fleet = [];
-      state.cash = 2000000;
-      state.active_airline_id = "main";
-      showModal(
+window.departAll = function() {
